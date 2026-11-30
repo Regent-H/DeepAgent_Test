@@ -1,0 +1,37 @@
+import os
+
+from dotenv import load_dotenv
+from deepagents import create_deep_agent
+from langchain.chat_models import init_chat_model
+from deepagents.backends import FilesystemBackend
+
+load_dotenv()
+
+llm = init_chat_model(
+    model="qwen-plus",
+    model_provider="openai",
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    base_url=os.getenv("DASHSCOPE_BASE_URL")
+)
+
+# 2. 配置skills
+main_agent = create_deep_agent(
+    model=llm,
+    backend=FilesystemBackend("./",virtual_mode=True),
+    skills=["skills"],
+    system_prompt="你是一个智能助手，可以使用SKILL技能！",
+)
+
+# 执行
+result = main_agent.invoke(
+    {
+        "messages": [
+            {"role": "user", "content": "列出我的所有技能"},
+            {"role": "user", "content": "将‘我今天要坐飞机去北京潇洒一下’翻译为表情包"},
+            {"role": "user", "content": "审查一下我当前项目下18_deepagent_skill.py的代码"},
+            {"role": "user", "content": "帮我生成一个3天的广州旅游的规划"}
+        ]
+    },
+)
+
+print(f"最终输出结果：{result['messages'][-1].content}")

@@ -2,7 +2,6 @@ import os
 
 from dotenv import load_dotenv
 from deepagents import create_deep_agent
-from langchain.chat_models import init_chat_model
 from pathlib import Path
 from deepagents.backends import FilesystemBackend, StateBackend, StoreBackend, CompositeBackend
 from langchain_openai import ChatOpenAI
@@ -16,7 +15,7 @@ llm = ChatOpenAI(
     base_url=os.getenv("DASHSCOPE_BASE_URL")
 )
 
-# 1.创建工作区文件夹
+# 创建工作区文件夹
 agent_workspace_dir = Path("./agent_workspace").absolute()
 if not agent_workspace_dir.exists():
     agent_workspace_dir.mkdir()
@@ -37,7 +36,7 @@ deep_agent = create_deep_agent(
 
 result = deep_agent.invoke({
     "messages": [
-        {"role": "user", "content": "帮我查询下python语言的介绍,并且帮我写到'python.txt'文件"}
+        {"role": "user", "content": "帮我查询下python语言的介绍,注意使用中文,并且帮我写到'python.txt'文件"}
     ]
 })
 print(f"最终结果: {result['messages'][-1].content}")
